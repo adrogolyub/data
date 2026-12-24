@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek-V4-Flash | Decode concurrency sweep</title>
+<style>
+body{max-width:1040px;margin:auto;padding:4%;font:16px/1.55 system-ui;color:#172f46;background:white;
+font-variant-numeric:tabular-nums}h1,h2,h3{line-height:1.2}h1{font-size:clamp(27px,4vw,44px)}
+h2{border-top:1px solid #d6dfe8;padding-top:22px;margin-top:34px}
+p{max-width:88ch}header{font-weight:700;color:#496076;letter-spacing:.04em}
+aside{background:#edf4fa;padding:14px 20px;border-left:4px solid #2457ac}
+.scroll{overflow:auto}svg,table{width:100%;min-width:760px}text{text-anchor:middle;fill:#273d50;font-size:14px}
+.label{font:12px system-ui}.c0{fill:#2457ac;color:#2457ac}.c1{fill:#aa4116;color:#aa4116}
+table{border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;text-align:right;border-bottom:1px solid #d6dfe8}
+thead{background:#edf4fa}tbody tr:nth-child(even){background:#f6f8fa}
+footer{font-size:14px;color:#435b70;margin-top:28px}@media print{section{break-inside:avoid}
+svg,table{min-width:0}table{font-size:11px}}
+</style>
+<header>CPU SIMULATION · 8 × H200 SXM · EP8 · ZIPF 1.2</header>
+<h1>DeepSeek-V4-Flash: decode concurrency</h1>
+<p>43 layers · 4,096 cached tokens per sequence · 16 new tokens per sequence · native mixed-precision weights</p>
+<aside><b>No consistent offload break-even point.</b> Borrowing starts at 256 sequences but its
+impact stays within 2% in this sweep. STAIR has lower median latency at all seven sizes.
+Three serialized migration rounds depress STAIR's aggregate throughput.</aside>
+<h2>Two ways to read performance</h2>
+<b class="c0">■ STAIR · left</b> &nbsp; <b class="c1">■ Fused LLEP · right</b>
+<section><h3>Output tokens/s · higher is better</h3><div class="scroll"><svg viewBox="0 0 840 278" role="img" aria-label="Output tokens/s · higher is better"><path d="M58 226H824" stroke="#d6dfe8"/><text x="49" y="231" style="text-anchor:end">0</text><path d="M58 176H824" stroke="#d6dfe8"/><text x="49" y="181" style="text-anchor:end">20,000</text><path d="M58 126H824" stroke="#d6dfe8"/><text x="49" y="131" style="text-anchor:end">40,000</text><path d="M58 76H824" stroke="#d6dfe8"/><text x="49" y="81" style="text-anchor:end">60,000</text><path d="M58 26H824" stroke="#d6dfe8"/><text x="49" y="31" style="text-anchor:end">80,000</text><text x="112" y="248">8</text><rect x="74" y="224.55799448062015" width="36" height="1.4420055193798433" class="c0"><title>STAIR: 576.80 tok/s</title></rect><text x="92" y="218.55799448062015" class="label">0.6k</text><rect x="114" y="222.5580151480311" width="36" height="3.441984851968902" class="c1"><title>Fused LLEP: 1,376.79 tok/s</title></rect><text x="132" y="216.5580151480311" class="label">1.4k</text><text x="221" y="248">32</text><rect x="183" y="220.5959726067812" width="36" height="5.404027393218808" class="c0"><title>STAIR: 2,161.61 tok/s</title></rect><text x="201" y="214.5959726067812" class="label">2.2k</text><rect x="223" y="214.61041400753317" width="36" height="11.389585992466825" class="c1"><title>Fused LLEP: 4,555.83 tok/s</title></rect><text x="241" y="208.61041400753317" class="label">4.6k</text><text x="330" y="248">64</text><rect x="292" y="215.82270939425098" width="36" height="10.177290605749025" class="c0"><title>STAIR: 4,070.92 tok/s</title></rect><text x="310" y="209.82270939425098" class="label">4.1k</text><rect x="332" y="205.9373334505648" width="36" height="20.062666549435196" class="c1"><title>Fused LLEP: 8,025.07 tok/s</title></rect><text x="350" y="199.9373334505648" class="label">8.0k</text><text x="439" y="248">128</text><rect x="401" y="206.86698268713585" width="36" height="19.133017312864148" class="c0"><title>STAIR: 7,653.21 tok/s</title></rect><text x="419" y="200.86698268713585" class="label">7.7k</text><rect x="441" y="191.09734911410186" width="36" height="34.902650885898154" class="c1"><title>Fused LLEP: 13,961.06 tok/s</title></rect><text x="459" y="185.09734911410186" class="label">14.0k</text><text x="548" y="248">256</text><rect x="510" y="190.58533553121117" width="36" height="35.41466446878884" class="c0"><title>STAIR: 14,165.87 tok/s</title></rect><text x="528" y="184.58533553121117" class="label">14.2k</text><rect x="550" y="165.80727521317277" width="36" height="60.19272478682721" class="c1"><title>Fused LLEP: 24,077.09 tok/s</title></rect><text x="568" y="159.80727521317277" class="label">24.1k</text><text x="657" y="248">512</text><rect x="619" y="160.76145159617153" width="36" height="65.23854840382846" class="c0"><title>STAIR: 26,095.42 tok/s</title></rect><text x="637" y="154.76145159617153" class="label">26.1k</text><rect x="659" y="124.81395317993955" width="36" height="101.18604682006045" class="c1"><title>Fused LLEP: 40,474.42 tok/s</title></rect><text x="677" y="118.81395317993955" class="label">40.5k</text><text x="766" y="248">1,024</text><rect x="728" y="111.37195062243642" width="36" height="114.62804937756358" class="c0"><title>STAIR: 45,851.22 tok/s</title></rect><text x="746" y="105.37195062243642" class="label">45.9k</text><rect x="768" y="62.04736069330329" width="36" height="163.9526393066967" class="c1"><title>Fused LLEP: 65,581.06 tok/s</title></rect><text x="786" y="56.04736069330329" class="label">65.6k</text><text x="440" y="271">Concurrent sequences across all 8 GPUs</text></svg></div></section><section><h3>Median time per output token (ms) · lower is better</h3><div class="scroll"><svg viewBox="0 0 840 278" role="img" aria-label="Median time per output token (ms) · lower is better"><path d="M58 226H824" stroke="#d6dfe8"/><text x="49" y="231" style="text-anchor:end">0</text><path d="M58 176H824" stroke="#d6dfe8"/><text x="49" y="181" style="text-anchor:end">5</text><path d="M58 126H824" stroke="#d6dfe8"/><text x="49" y="131" style="text-anchor:end">10</text><path d="M58 76H824" stroke="#d6dfe8"/><text x="49" y="81" style="text-anchor:end">15</text><path d="M58 26H824" stroke="#d6dfe8"/><text x="49" y="31" style="text-anchor:end">20</text><text x="112" y="248">8</text><rect x="74" y="188.18697824338622" width="36" height="37.81302175661377" class="c0"><title>STAIR: 3.78 ms</title></rect><text x="92" y="182.18697824338622" class="label">3.8</text><rect x="114" y="167.91959497142855" width="36" height="58.08040502857145" class="c1"><title>Fused LLEP: 5.81 ms</title></rect><text x="132" y="161.91959497142855" class="label">5.8</text><text x="221" y="248">32</text><rect x="183" y="175.79838456719574" width="36" height="50.201615432804246" class="c0"><title>STAIR: 5.02 ms</title></rect><text x="201" y="169.79838456719574" class="label">5.0</text><rect x="223" y="155.69245193650792" width="36" height="70.30754806349208" class="c1"><title>Fused LLEP: 7.03 ms</title></rect><text x="241" y="149.69245193650792" class="label">7.0</text><text x="330" y="248">64</text><rect x="292" y="165.6539372275132" width="36" height="60.34606277248679" class="c0"><title>STAIR: 6.03 ms</title></rect><text x="310" y="159.6539372275132" class="label">6.0</text><rect x="332" y="146.31607032380953" width="36" height="79.68392967619047" class="c1"><title>Fused LLEP: 7.97 ms</title></rect><text x="350" y="140.31607032380953" class="label">8.0</text><text x="439" y="248">128</text><rect x="401" y="154.41877176719578" width="36" height="71.58122823280424" class="c0"><title>STAIR: 7.16 ms</title></rect><text x="419" y="148.41877176719578" class="label">7.2</text><rect x="441" y="134.349174984127" width="36" height="91.65082501587302" class="c1"><title>Fused LLEP: 9.17 ms</title></rect><text x="459" y="128.349174984127" class="label">9.2</text><text x="548" y="248">256</text><rect x="510" y="139.96015523386242" width="36" height="86.03984476613758" class="c0"><title>STAIR: 8.60 ms</title></rect><text x="528" y="133.96015523386242" class="label">8.6</text><rect x="550" y="119.74247422291906" width="36" height="106.25752577708094" class="c1"><title>Fused LLEP: 10.63 ms</title></rect><text x="568" y="113.74247422291906" class="label">10.6</text><text x="657" y="248">512</text><rect x="619" y="122.64028044021163" width="36" height="103.35971955978837" class="c0"><title>STAIR: 10.34 ms</title></rect><text x="637" y="116.64028044021163" class="label">10.3</text><rect x="659" y="99.52539645898185" width="36" height="126.47460354101815" class="c1"><title>Fused LLEP: 12.65 ms</title></rect><text x="677" y="93.52539645898185" class="label">12.6</text><text x="766" y="248">1,024</text><rect x="728" y="87.35787304135536" width="36" height="138.64212695864464" class="c0"><title>STAIR: 13.86 ms</title></rect><text x="746" y="81.35787304135536" class="label">13.9</text><rect x="768" y="69.80898236191885" width="36" height="156.19101763808115" class="c1"><title>Fused LLEP: 15.62 ms</title></rect><text x="786" y="63.80898236191885" class="label">15.6</text><text x="440" y="271">Concurrent sequences across all 8 GPUs</text></svg></div></section>
+<p>Throughput divides all generated tokens by the total elapsed time, including stalls.
+Median latency describes a typical synchronized decode step. Each step generates one token per sequence.</p>
+<h2>Does borrowing experts itself help?</h2>
+<p>Compare fused LLEP with a matched control that keeps the same routing inputs, native placement
+and planning budget but disables offloading. Positive change means borrowing increases throughput.
+Layer share counts the fraction of 688 layer executions with any offload; moved share counts assignments.</p>
+<div class="scroll"><table><thead><tr><th>Sequences</th><th>Layer share</th><th>Moved share</th>
+<th>No spill tok/s</th><th>Fused tok/s</th><th>Change</th></tr></thead><tbody><tr><th>8</th><td>0.0%</td>
+            <td>0.00%</td><td>1,377</td>
+            <td>1,377</td><td><b>No spill</b></td></tr><tr><th>32</th><td>0.0%</td>
+            <td>0.00%</td><td>4,556</td>
+            <td>4,556</td><td><b>No spill</b></td></tr><tr><th>64</th><td>0.0%</td>
+            <td>0.00%</td><td>8,025</td>
+            <td>8,025</td><td><b>No spill</b></td></tr><tr><th>128</th><td>0.0%</td>
+            <td>0.00%</td><td>13,961</td>
+            <td>13,961</td><td><b>No spill</b></td></tr><tr><th>256</th><td>32.7%</td>
+            <td>3.14%</td><td>24,034</td>
+            <td>24,077</td><td><b>+0.18%</b></td></tr><tr><th>512</th><td>100.0%</td>
+            <td>14.56%</td><td>41,252</td>
+            <td>40,474</td><td><b>-1.88%</b></td></tr><tr><th>1,024</th><td>100.0%</td>
+            <td>17.74%</td><td>64,482</td>
+            <td>65,581</td><td><b>+1.71%</b></td></tr></tbody></table></div>
+<h2>Performance and resource costs</h2>
+<p>Higher throughput is better; lower latency, memory and traffic are better. Traffic counts each
+inter-GPU byte once across the node. Exposed weight time is the modeled critical-path cost per step.</p>
+<div class="scroll"><table><thead><tr><th>Seq.</th><th>Policy</th><th>Tok/s</th><th>Mean ms</th>
+<th>Median ms</th><th>Peak GiB/GPU</th><th>GB/step</th><th>GB/run</th><th>Exposed ms</th></tr></thead>
+<tbody><tr><th>8</th><th>STAIR</th>
+                <td>577</td><td>13.87</td>
+                <td>3.78</td><td>25.81</td>
+                <td>22.738</td><td>363.81</td>
+                <td>10.09</td></tr><tr><th>8</th><th>Fused LLEP</th>
+                <td>1,377</td><td>5.81</td>
+                <td>5.81</td><td>25.46</td>
+                <td>0.032</td><td>0.51</td>
+                <td>0.00</td></tr><tr><th>32</th><th>STAIR</th>
+                <td>2,162</td><td>14.80</td>
+                <td>5.02</td><td>25.94</td>
+                <td>23.135</td><td>370.15</td>
+                <td>9.79</td></tr><tr><th>32</th><th>Fused LLEP</th>
+                <td>4,556</td><td>7.02</td>
+                <td>7.03</td><td>25.60</td>
+                <td>0.121</td><td>1.93</td>
+                <td>0.00</td></tr><tr><th>64</th><th>STAIR</th>
+                <td>4,071</td><td>15.72</td>
+                <td>6.03</td><td>26.11</td>
+                <td>23.783</td><td>380.53</td>
+                <td>9.72</td></tr><tr><th>64</th><th>Fused LLEP</th>
+                <td>8,025</td><td>7.98</td>
+                <td>7.97</td><td>25.77</td>
+                <td>0.239</td><td>3.83</td>
+                <td>0.00</td></tr><tr><th>128</th><th>STAIR</th>
+                <td>7,653</td><td>16.73</td>
+                <td>7.16</td><td>26.46</td>
+                <td>24.092</td><td>385.47</td>
+                <td>9.58</td></tr><tr><th>128</th><th>Fused LLEP</th>
+                <td>13,961</td><td>9.17</td>
+                <td>9.17</td><td>26.12</td>
+                <td>0.476</td><td>7.61</td>
+                <td>0.00</td></tr><tr><th>256</th><th>STAIR</th>
+                <td>14,166</td><td>18.07</td>
+                <td>8.60</td><td>27.15</td>
+                <td>24.596</td><td>393.53</td>
+                <td>9.55</td></tr><tr><th>256</th><th>Fused LLEP</th>
+                <td>24,077</td><td>10.63</td>
+                <td>10.63</td><td>26.81</td>
+                <td>1.148</td><td>18.38</td>
+                <td>0.03</td></tr><tr><th>512</th><th>STAIR</th>
+                <td>26,095</td><td>19.62</td>
+                <td>10.34</td><td>28.52</td>
+                <td>25.393</td><td>406.29</td>
+                <td>9.52</td></tr><tr><th>512</th><th>Fused LLEP</th>
+                <td>40,474</td><td>12.65</td>
+                <td>12.65</td><td>28.19</td>
+                <td>3.218</td><td>51.49</td>
+                <td>0.23</td></tr><tr><th>1,024</th><th>STAIR</th>
+                <td>45,851</td><td>22.33</td>
+                <td>13.86</td><td>31.28</td>
+                <td>26.975</td><td>431.60</td>
+                <td>9.46</td></tr><tr><th>1,024</th><th>Fused LLEP</th>
+                <td>65,581</td><td>15.61</td>
+                <td>15.62</td><td>30.96</td>
+                <td>5.751</td><td>92.02</td>
+                <td>0.33</td></tr></tbody></table></div>
+<footer><b>Model assumptions.</b> One seeded synthetic trace per size. Equal sequences per GPU;
+one independent growing KV cache per sequence. No prefill time. Three fixed hash routers and 40 learned
+routers whose popular IDs change at step 9. STAIR starts without load history, reviews four past steps
+before steps 5, 9 and 13, and pays serialized migrations. Production 1,000/3,000 history and review
+settings and asynchronous movement are not modeled. LLEP uses 50 µs planning per layer, four foreign
+slots, 5% headroom and a 128-assignment minimum per spill. FP4 weights use a BF16 compute proxy.
+The small differences in the control are scenario estimates, not measured improvements.</footer></html>
