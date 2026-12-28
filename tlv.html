@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html style="--vscode-font-family: &quot;Segoe WPC&quot;, &quot;Segoe UI&quot;, sans-serif; --vscode-font-size: 13px; --vscode-descriptionForeground: #8c8c8c; --vscode-focusBorder: rgba(57, 148, 188, 0.7); --vscode-textLink-foreground: #48a0c7; --vscode-editor-background: #121314; --vscode-editor-foreground: #bbbebf; --vscode-widget-border: #2a2b2c;">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>HTML Preview</title>
+	<style>
+		body { display: flow-root; box-sizing: border-box; margin: 0; padding: 12px; overflow-wrap: anywhere; color: var(--vscode-editor-foreground, CanvasText); background: var(--vscode-editor-background, Canvas); font-family: var(--vscode-font-family, system-ui); font-size: var(--vscode-font-size, 13px);  }
+		img, svg { max-width: 100%; }
+		a[href] { color: var(--vscode-textLink-foreground, LinkText); }
+		:focus-visible { outline: 1px solid var(--vscode-focusBorder, Highlight); outline-offset: 2px; }
+	</style>
+</head>
+<body class="vscode-dark"><style>
+.flow{padding:5px 2px;font-family:var(--vscode-font-family,sans-serif)}
+.flow h3{font-size:15px;margin:16px 0 10px}
+.stage{border-radius:5px;padding:12px 8px;text-align:center;font-size:13px;line-height:1.6}
+.draft{background:#495f7c;color:white}
+.verify{background:#7551ac;color:white}
+.quick{background:#2267b3;color:white}
+.accept{background:#11796a;color:white}
+.arrow{text-align:center;font-size:18px;margin:5px}
+.tokens{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:7px 0}
+.token{min-width:26px;padding:7px 3px;border-radius:4px;text-align:center;font:600 12px monospace}
+.pending{border:1px dashed #548bce}
+.caption{font-size:12px;color:var(--vscode-descriptionForeground,GrayText);line-height:1.6}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.col{border:1px solid var(--vscode-widget-border,gray);border-radius:6px;padding:12px}
+.col h3{text-align:center;margin-top:4px}
+.callout{border-left:3px solid #11796a;padding:10px 12px;margin-top:16px;line-height:1.6}
+</style>
+<div class="flow">
+<div class="compare">
+<div class="col">
+<h3>Conventional speculation</h3>
+<div class="stage draft">Draft candidate tree</div>
+<div class="arrow">↓</div>
+<div class="stage verify"><b>BF16 verification</b><br>16 bits / weight</div>
+<div class="arrow">↓</div>
+<div class="tokens"><span class="token accept">T1</span><span class="token accept">T2</span><span class="token accept">T3</span><span class="token accept">T4</span></div>
+<div class="stage accept">Commit accepted tokens</div>
+<div class="arrow">↓</div>
+<div class="stage draft">Draft next candidate tree</div>
+<div class="arrow">↓</div>
+<div class="stage verify"><b>BF16 verification</b><br>16 bits / weight</div>
+<div class="arrow">↓</div>
+<div class="tokens"><span class="token accept">T5</span><span class="token accept">T6</span><span class="token accept">T7</span><span class="token accept">T8</span></div>
+<div class="stage accept">Commit accepted tokens</div>
+<p class="caption">Two full target verification passes.</p>
+</div>
+<div class="col">
+<h3>W12 + Two-Level Verification</h3>
+<div class="stage draft">Draft candidate tree</div>
+<div class="arrow">↓</div>
+<div class="stage quick"><b>Approximate Q pass</b><br>8 bits / weight</div>
+<div class="arrow">↓</div>
+<div class="tokens"><span class="token pending">T1</span><span class="token pending">T2</span><span class="token pending">T3</span><span class="token pending">T4</span></div>
+<div class="stage quick">Predict path without committing</div>
+<div class="arrow">↓</div>
+<div class="stage draft">Draft again from predicted path</div>
+<div class="arrow">↓</div>
+<div class="stage verify"><b>Exact W12 verification</b><br>12 bits / weight · combined tree</div>
+<div class="arrow">↓</div>
+<div class="tokens"><span class="token accept">T1</span><span class="token accept">T2</span><span class="token accept">T3</span><span class="token accept">T4</span><span class="token accept">T5</span><span class="token accept">T6</span><span class="token accept">T7</span><span class="token accept">T8</span></div>
+<div class="stage accept">Commit exact accepted tokens</div>
+<p class="caption">One approximate pass and one exact target verification pass.</p>
+</div>
+</div>
+<div class="callout"><b>Key advantage:</b> Draft twice per exact target pass. Only the exact verification determines which tokens are accepted.</div>
+<p class="caption">Illustrative token counts assuming successful predictions, not measured acceptance lengths.</p>
+</div></body>
+</html>
