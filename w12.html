@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html style="--vscode-font-family: &quot;Segoe WPC&quot;, &quot;Segoe UI&quot;, sans-serif; --vscode-font-size: 13px; --vscode-descriptionForeground: #8c8c8c; --vscode-focusBorder: rgba(57, 148, 188, 0.7); --vscode-textLink-foreground: #48a0c7; --vscode-editor-background: #121314; --vscode-editor-foreground: #bbbebf; --vscode-widget-border: #2a2b2c;">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>HTML Preview</title>
+	<style>
+		body { display: flow-root; box-sizing: border-box; margin: 0; padding: 12px; overflow-wrap: anywhere; color: var(--vscode-editor-foreground, CanvasText); background: var(--vscode-editor-background, Canvas); font-family: var(--vscode-font-family, system-ui); font-size: var(--vscode-font-size, 13px);  }
+		img, svg { max-width: 100%; }
+		a[href] { color: var(--vscode-textLink-foreground, LinkText); }
+		:focus-visible { outline: 1px solid var(--vscode-focusBorder, Highlight); outline-offset: 2px; }
+	</style>
+</head>
+<body class="vscode-dark"><style>
+.scheme{font-family:var(--vscode-font-family,sans-serif);padding:12px 4px}
+.scheme h3{margin:22px 0 10px;font-size:15px}
+.scheme h3:first-child{margin-top:0}
+.bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:5px 0}
+.bits>span{display:flex;align-items:center;justify-content:center;min-height:34px;border-radius:3px;font:600 clamp(9px,2vw,13px) monospace}
+.s{background:#b54769;color:white}
+.e{background:#2865b5;color:white}
+.m{background:#12796c;color:white}
+.l{background:#6551a7;color:white}
+.free{border:1px dashed var(--vscode-descriptionForeground,gray);opacity:.8}
+.label{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin:12px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note{font-size:12px;color:var(--vscode-descriptionForeground,GrayText);line-height:1.6}
+.arrow{text-align:center;font-size:20px;margin:10px 0}
+.formula{padding:12px;border:1px solid var(--vscode-widget-border,gray);border-radius:6px;text-align:center;font:13px monospace;line-height:1.8}
+.mem{display:flex;gap:2px;margin:6px 0}
+.mem>div{box-sizing:border-box;text-align:center;padding:13px 2px;border-radius:3px;font:600 12px monospace}
+.w{background:#375c89;color:white;flex:1}
+.q{background:#2865b5;color:white}
+.meta{border:1px dashed #c28a32;padding:10px;margin-top:12px;border-radius:5px;font-size:12px;line-height:1.7}
+.sep{border:0;border-top:1px solid var(--vscode-widget-border,gray);margin:23px 0}
+.small{font:12px monospace}
+</style>
+<div class="scheme">
+<h3>① Logical representation of one weight</h3>
+<div class="legend">
+<span><i class="s"></i>Sign</span>
+<span><i class="e"></i>Exponent / offset</span>
+<span><i class="m"></i>High mantissa</span>
+<span><i class="l"></i>Low mantissa</span>
+</div>
+<div class="label"><b>BF16</b><span>16 bits · 2 bytes</span></div>
+<div class="bits">
+<span class="s">S</span>
+<span class="e">E7</span><span class="e">E6</span><span class="e">E5</span><span class="e">E4</span><span class="e">E3</span><span class="e">E2</span><span class="e">E1</span><span class="e">E0</span>
+<span class="m">M6</span><span class="m">M5</span><span class="m">M4</span>
+<span class="l">M3</span><span class="l">M2</span><span class="l">M1</span><span class="l">M0</span>
+</div>
+<div class="bits">
+<span style="grid-column:span 1;font-size:10px">1</span>
+<span style="grid-column:span 8;font-size:11px">8-bit exponent</span>
+<span style="grid-column:span 7;font-size:11px">7-bit mantissa</span>
+</div>
+<div class="arrow">↓</div>
+<div class="formula">C = E − E<sub>base</sub><br>0 ≤ C ≤ 15</div>
+<div class="arrow">↓</div>
+<div class="label"><b>W12 — logical fields</b><span>12 bits · 1.5 bytes</span></div>
+<div class="bits">
+<span class="s">S</span>
+<span class="e">C3</span><span class="e">C2</span><span class="e">C1</span><span class="e">C0</span>
+<span class="m">M6</span><span class="m">M5</span><span class="m">M4</span>
+<span class="l">M3</span><span class="l">M2</span><span class="l">M1</span><span class="l">M0</span>
+<span class="free" style="grid-column:span 4">−4 bits</span>
+</div>
+<div class="bits">
+<span style="grid-column:span 1;font-size:10px">1</span>
+<span style="grid-column:span 4;font-size:11px">4-bit offset</span>
+<span style="grid-column:span 7;font-size:11px">7-bit mantissa</span>
+<span style="grid-column:span 4;font-size:11px">25% saved</span>
+</div>
+<div class="note">All seven mantissa bits are preserved. The exponent is represented relative to a shared per-channel base.</div>
+<hr class="sep">
+<h3>② Physical packing — four weights</h3>
+<div class="label"><b>BF16 · conventional storage</b><span>8 bytes</span></div>
+<div class="mem">
+<div class="w">W₀<br>16 bits</div><div class="w">W₁<br>16 bits</div><div class="w">W₂<br>16 bits</div><div class="w">W₃<br>16 bits</div>
+</div>
+<div class="label"><b>W12 · split-plane storage</b><span>6 bytes</span></div>
+<div class="mem">
+<div class="q" style="width:12.5%">Q₀</div>
+<div class="q" style="width:12.5%">Q₁</div>
+<div class="q" style="width:12.5%">Q₂</div>
+<div class="q" style="width:12.5%">Q₃</div>
+<div class="l" style="width:6.25%">B₀</div>
+<div class="l" style="width:6.25%">B₁</div>
+<div class="l" style="width:6.25%">B₂</div>
+<div class="l" style="width:6.25%">B₃</div>
+<div class="free" style="width:25%">2 B saved</div>
+</div>
+<div class="mem">
+<div style="width:50%;padding:3px;font-size:11px">4 × 8-bit Q</div>
+<div style="width:25%;padding:3px;font-size:11px">4 × 4-bit B</div>
+</div>
+<div class="note">Conceptual grouping. The actual GPU implementation reorders weights according to matrix instruction lane layouts.</div>
+<h3>③ Actual Q and B bit fields — H100 implementation</h3>
+<div class="label"><b>Q plane</b><span>8 bits per weight</span></div>
+<div class="bits">
+<span class="e">C0</span><span class="m">M6</span><span class="m">M5</span><span class="m">M4</span><span class="s">S</span><span class="e">C3</span><span class="e">C2</span><span class="e">C1</span>
+<span style="grid-column:span 8;font-size:11px">Approximate 8-bit view</span>
+</div>
+<div class="label"><b>B plane</b><span>4 bits per weight</span></div>
+<div class="bits">
+<span class="l">M3</span><span class="l">M2</span><span class="l">M1</span><span class="l">M0</span>
+<span style="grid-column:span 12;font-size:11px">Remaining mantissa bits</span>
+</div>
+<div class="arrow">↓</div>
+<div class="formula">Q + B + channel metadata + escapes<br>= exact BF16 weight</div>
+<hr class="sep">
+<h3>④ HBM layout — one 128 × 64 weight tile</h3>
+<div class="note">8,192 weights per tile · payload sizes excluding metadata</div>
+<div class="label"><b>BF16</b><span>16 KiB</span></div>
+<div class="mem">
+<div class="w" style="padding:20px 2px">BF16 weights · 16 KiB</div>
+</div>
+<div class="label"><b>W12</b><span>12 KiB</span></div>
+<div class="mem">
+<div class="q" style="width:50%;padding:20px 2px">Q region<br>8 KiB</div>
+<div class="l" style="width:25%;padding:20px 2px">B region<br>4 KiB</div>
+<div class="free" style="width:25%;padding:20px 2px">Saved<br>4 KiB</div>
+</div>
+<div class="meta">
+<b>Additional metadata — stored separately</b><br>
+• Per-channel exponent base or equivalent scale<br>
+• Sparse exception offsets and indices<br>
+• Exact exception values or equivalent corrections
+</div>
+<div class="note" style="margin-top:10px">Measured average in the paper: 12.013–12.020 bits per weight, including encoding overhead.</div>
+</div></body>
+</html>
